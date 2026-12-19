@@ -1,2 +1,2 @@
 export const SENTENCE =
-  "My alarm went off. My body filed a motion to ignore it. Two hours later I arrived with donuts and one excuse: this message.";
+  "I set three alarms. They held a quick caucus, agreed the world could wait, and invoked the snooze clause on my behalf.";
