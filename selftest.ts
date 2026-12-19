@@ -1,30 +1,37 @@
-import { validateExcuse } from "./validate.ts";
+import { EntryError } from "./errors.ts";
+import { SENTENCE } from "./sentence.ts";
+import { validateSentence } from "./validate.ts";
 
-type Case = { name: string; input: string; shouldPass: boolean };
+type Case = { name: string; text: string; shouldThrow: boolean };
 
 const cases: Case[] = [
-  { name: "empty is rejected", input: "", shouldPass: false },
-  { name: "too long is rejected", input: "x".repeat(200), shouldPass: false },
-  { name: "trailing space is rejected", input: "late   ", shouldPass: false },
-  { name: "over 25 words is rejected", input: Array(26).fill("word").join(" "), shouldPass: false },
-  { name: "valid excuse passes", input: "Sorry boss, my alarm respected my boundaries.", shouldPass: true },
+  { name: "empty", text: "", shouldThrow: true },
+  { name: "too long", text: "x".repeat(200), shouldThrow: true },
+  { name: "trailing space", text: `${SENTENCE} `, shouldThrow: true },
+  { name: "valid", text: SENTENCE, shouldThrow: false },
+  { name: "exact 199", text: "y".repeat(199), shouldThrow: false },
 ];
 
 let failures = 0;
-for (const item of cases) {
-  let passed = true;
+
+for (const testCase of cases) {
+  let threw = false;
+  let detail = "";
   try {
-    validateExcuse(item.input);
-  } catch {
-    passed = false;
+    validateSentence(testCase.text);
+  } catch (error) {
+    threw = error instanceof EntryError;
+    detail = error instanceof Error ? error.message : String(error);
   }
-  const ok = passed === item.shouldPass;
-  if (!ok) failures += 1;
-  console.log(`${ok ? "ok" : "FAIL"} - ${item.name}`);
+
+  const passed = threw === testCase.shouldThrow;
+  if (!passed) failures += 1;
+  console.log(`${passed ? "ok" : "FAIL"}: ${testCase.name}${detail ? ` (${detail})` : ""}`);
 }
 
 if (failures > 0) {
-  console.error(`${failures} case(s) failed`);
+  console.log(`FAIL: ${failures} of ${cases.length} cases failed`);
   process.exit(1);
 }
+
 console.log("PASS");

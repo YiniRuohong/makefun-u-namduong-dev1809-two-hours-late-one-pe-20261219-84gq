@@ -1,31 +1,30 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { pathToFileURL } from "node:url";
+import { describeSentence } from "./describe.ts";
+import { EntryError } from "./errors.ts";
+import { formatCount, formatPath, tag } from "./format.ts";
+import { SENTENCE } from "./sentence.ts";
+import { validateSentence } from "./validate.ts";
 
-const DRAFT_SENTENCE =
-  "Sorry I'm late, my alarm and I had a disagreement, and it won. I'm awake now and on my way.";
+const outputPath = process.env.MAKEFUN_OUTPUT || "/output/entry.txt";
 
-export const MIN_CHARS: number = 1;
-export const MAX_CHARS: number = 199;
+try {
+  const sentence = validateSentence(SENTENCE);
 
-export function validate(text: string): string {
-  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
-    throw new Error(`entry must be 1-199 characters, got ${text.length}`);
+  for (const [index, line] of describeSentence(sentence).entries()) {
+    console.log(`${tag(`line ${index + 1}`)} ${line}`);
   }
-  return text;
-}
 
-export function writeEntry(
-  target: string = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt",
-): string {
-  const entry = validate(DRAFT_SENTENCE);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, entry, "utf8");
-  console.log(`${entry.length} characters written to ${target}`);
-  return entry;
-}
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, `${sentence}\n`, "utf8");
 
-const invoked: string | undefined = process.argv[1];
-if (invoked !== undefined && import.meta.url === pathToFileURL(invoked).href) {
-  writeEntry();
+  console.log(
+    `${tag("write")} ${formatCount(sentence.length)} to ${formatPath(outputPath)}`,
+  );
+} catch (error) {
+  if (error instanceof EntryError) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  throw error;
 }
