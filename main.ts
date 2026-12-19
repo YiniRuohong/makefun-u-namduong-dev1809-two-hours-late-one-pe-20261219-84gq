@@ -1,42 +1,31 @@
-// Writes the late-excuse message to MAKEFUN_OUTPUT (default /output/entry.txt).
-// Validates the message, creates the output directory, then prints its length.
-// Reports the written path, and exits non-zero through EntryError on failure.
+import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { describeExcuse } from "./describe.ts";
-import { formatCount, formatPath, tag } from "./format.ts";
-import { EXCUSE } from "./sentence.ts";
-import { EntryError } from "./errors.ts";
-import { validateExcuse } from "./validate.ts";
+import { SENTENCE } from "./sentence.ts";
 
-async function run(): Promise<void> {
-  function main(): void {
-    const target = process.env.MAKEFUN_OUTPUT || "/output/entry.txt";
-
-    const message = validateExcuse(EXCUSE);
-
-    for (const line of describeExcuse(message)) {
-      console.log(`${tag("entry")} ${line}`);
-    }
-
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, `${message}\n`, "utf8");
-
-    console.log(`message length: ${formatCount(Array.from(message).length)} characters`);
-    console.log(`${tag("output")} ${formatPath(target)}`);
-  }
-
-  const direct = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-  if (direct) main();
+export function validateSentence(text: string): string | null {
+  if (text.length < 1 || text.length > 199) return "length must be 1-199 characters";
+  if (text !== text.trim()) return "no leading or trailing whitespace allowed";
+  return null;
 }
 
-run().catch((error: unknown) => {
-  if (error instanceof EntryError) {
-    console.error(error.message);
-    process.exitCode = 1;
-    return;
-  }
-  throw error;
-});
+function writeEntry(): void {
+  const target = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
+  const problem = validateSentence(SENTENCE);
+  if (problem !== null) throw new Error(`invalid sentence: ${problem}`);
+  assert(
+    SENTENCE === SENTENCE.trimEnd() && SENTENCE.length >= 1 && SENTENCE.length <= 199,
+    "sentence must have no trailing whitespace and be 1-199 characters",
+  );
+
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, SENTENCE, "utf8");
+  console.log(`wrote ${SENTENCE.length} characters to ${target}`);
+}
+
+const invoked = process.argv[1];
+if (invoked !== undefined && import.meta.url === pathToFileURL(invoked).href) {
+  writeEntry();
+}

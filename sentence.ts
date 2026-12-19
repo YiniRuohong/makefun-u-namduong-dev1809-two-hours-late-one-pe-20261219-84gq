@@ -1,2 +1,2 @@
-export const EXCUSE =
-  "Boss, my alarm clock retired overnight with zero notice, so I woke at 9:47. Firing it retroactively. ETA twenty, coffee's on me.";
+export const SENTENCE =
+  "My alarm went off. My body filed a motion to ignore it. Two hours later I arrived with donuts and one excuse: this message.";
