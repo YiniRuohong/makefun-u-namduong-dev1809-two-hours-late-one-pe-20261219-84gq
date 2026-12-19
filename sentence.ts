@@ -1,2 +1,2 @@
-export const SENTENCE =
-  "I set three alarms. They held a quick caucus, agreed the world could wait, and invoked the snooze clause on my behalf.";
+export const SENTENCE: string =
+  "Sorry I'm late, my alarm and I had a disagreement, and it won. I'm awake now and on my way.";
